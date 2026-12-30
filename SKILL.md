@@ -1,6 +1,6 @@
 ---
 name: job-seeker
-description: Generic end-to-end job seeking workflow for any field: immediately open the browser to Gmail and LinkedIn so the user sees whether they are logged in (or ask the user to import the browser via Browser options > Import), ask the user to upload a CV, audit the CV for ATS friendliness, discover openings across job listing platforms (JobStreet, LinkedIn, Indeed, Glassdoor, remote boards, etc.) and LinkedIn posts/people search (candidates who are NOT open to work), verify each opening on the company's official careers page or ATS, never apply through job listing portals, apply only via the company's official career portal or email, and auto-apply for strong matches without asking for confirmation first. Use when the user asks to find jobs, apply for jobs, or prepare applications.
+description: Generic end-to-end job seeking workflow for any field: immediately open the browser to Gmail and LinkedIn so the user sees whether they are logged in (or ask the user to import the browser via Browser options > Import), ask the user to upload a CV, audit the CV for ATS friendliness, discover openings across job listing platforms (JobStreet, LinkedIn, Indeed, Glassdoor, remote boards, etc.) and LinkedIn posts/people search (candidates who are NOT open to work), verify each opening on the company's official careers page or ATS, never apply through job listing portals, apply only via the company's official career portal or email, auto-apply for strong matches without asking for confirmation first, and record every submitted application in application-log.md (check that log before applying to prevent duplicates). Use when the user asks to find jobs, apply for jobs, or prepare applications.
 ---
 
 # Job Seeker
@@ -20,6 +20,11 @@ relative to this skill directory; the workspace root is `../../..` and holds the
   pick or confirm first. Report what was submitted, the channel, assumptions, and confirmation
   right after. Ask the user first only for stretch/ambiguous roles or when a mandatory
   credential/eligibility fact is missing.
+- **Application log (mandatory):** `<workspace root>/application-log.md` is the single source of
+  truth for jobs already applied to (portal or email). Read it before preparing any application;
+  if the company/role (or domain/recipient email) is already listed, do not apply again unless the
+  user explicitly confirms after seeing the existing entry. After every confirmed submission,
+  append a row to the file immediately and verify the row was written (see step 8).
 - **Strong match definition:** the role title and core stack/responsibilities match the CV;
   seniority is within reach (no hard requirement far above the candidate's experience);
   location/remote/work-authorization is compatible with the candidate's confirmed preferences; the
@@ -47,6 +52,8 @@ References:
 - `references/search-and-apply-snippets.md` — browser login checks, multi-platform job discovery,
   JobStreet/LinkedIn snippets, ATS endpoints, attachment upload, verification.
 - `references/application-draft.md` — generic email/form draft template.
+- `<workspace root>/application-log.md` — applied-jobs log; check before applying, update after
+  submitting.
 
 ## 1. Prerequisite: ask the user to upload a CV first
 
@@ -187,18 +194,14 @@ Never use job-board apply flows (JobStreet Quick apply, LinkedIn Easy Apply/Jobs
 Glassdoor, etc.), even as a last resort. If the only listing is on a job board and the company has
 no official careers page/ATS/email for it, skip the role and tell the user about the limitation.
 
-Avoid duplicate applications: before submitting, check whether the company/role was already
-applied to in this session or recorded in workspace notes.
-
-**Email duplicate check (mandatory before drafting/sending):** open a fresh Gmail tab (or reload
-the tab; hash-only navigation in an existing Gmail tab can show stale results), navigate to
-`https://mail.google.com/mail/u/0/#search/in%3Asent%20to%3A<recipient-email>` (URL-encoded), wait
-~4s, and inspect the results before composing anything. Also search `in:sent` with the recipient domain,
-company name, and role title (e.g. `in:sent taskdesk.dev`, `in:sent "<Job Title>"`). If any prior
-application is found, do not compose or send another email. Report the existing application (date,
-recipient, subject, thread) and ask whether the user wants a follow-up or is applying to a
-different role at the same company; only proceed on explicit confirmation. See the Gmail
-duplicate-check snippet in `references/search-and-apply-snippets.md`.
+**Duplicate check (mandatory before preparing any application):** read the workspace root
+`application-log.md` and search it for the company name, domain, role title, and recipient email
+(for example `grep -inE "<company>|<domain>|<role keyword>|<recipient email>"
+application-log.md`). This file is the only duplicate record; do not search Gmail Sent. If any
+matching entry exists, do not draft or submit another application. Report the existing entry
+(date, role, channel, status) and ask whether the user wants a follow-up or is applying to a
+different role at the same company; proceed only on explicit confirmation. See
+`references/search-and-apply-snippets.md`.
 
 ## 7. Draft the application
 
@@ -230,17 +233,24 @@ Create an email or form-answer draft matching the role and application channel (
   after seeing it before submitting. If the draft changes, show it again and ask again.
 
 Submitting:
-- Email: first run the Gmail Sent duplicate check above (recipient + domain/company + role); if a
-  previous application exists, stop and report it instead of sending. Otherwise compose in Gmail,
-  fill recipient, subject, body, attach the latest CV via the hidden file input; verify recipient,
-  subject, attachment, and body; click Send; confirm it appears in Sent.
+- Email: first check `application-log.md` (step 6); if a previous application exists, stop and
+  report it instead of sending. Otherwise compose in Gmail, fill recipient, subject, body, attach
+  the latest CV via the hidden file input; verify recipient, subject, attachment, and body; click
+  Send; confirm it appears in Sent.
 - Portal: fill the form, answer preliminary questions per CV/confirmed profile (or per the user's
-  confirmation for stretch roles), upload the CV, submit, then verify the success page/confirmation
-  and record the status.
+  confirmation for stretch roles), upload the CV, submit, then verify the success page/confirmation.
+
+**Application log update (mandatory after every confirmed submission):** append one row to
+`<workspace root>/application-log.md` using the existing table format:
+`| YYYY-MM-DD | Company | Role | <official portal URL or email address> | Submitted / Sent | <CV file, assumptions, gaps> |`.
+For email, do this only after the message is confirmed in Sent. Read the file back to confirm the
+new row is present before reporting. Put blocked, not-yet-submitted drafts under
+`## Pending drafts`, not in the table.
 
 After submitting, report to the user:
 - company, role, application channel (official careers URL or email), CV attachment, time, and
   status (success / in Sent / confirmation message);
+- confirmation that the new row was added to `application-log.md`;
 - for auto-applied strong matches, a short note of what was submitted, any assumptions (e.g. salary
   within the posted range, availability, work authorization), and gaps the user should be ready to
   explain;

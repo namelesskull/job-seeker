@@ -156,45 +156,38 @@ Curl notes:
    the report. For stretch/ambiguous roles, show the final draft and wait for explicit confirmation.
 6. Re-verify all fields and the attachment → click Submit → check the success message.
 
-## Gmail duplicate check (before any email application)
+## Application log (duplicate check + recording)
 
-Check Gmail Sent before composing or sending an email application, so the same recipient/company/role
-is not applied to twice.
+`<workspace root>/application-log.md` is the single source of truth for jobs already applied to
+via a company portal/ATS or email. Always check it before preparing any application, and update it
+after every confirmed submission. Do not search Gmail Sent for duplicates.
 
-1. Open a **fresh tab** (or reload the Gmail tab; Gmail hash-only navigation in an existing tab can
-   show stale rows) and navigate to (URL-encode the query):
-   `https://mail.google.com/mail/u/0/#search/in%3Asent%20to%3A<recipient-email>`
-   Wait ~4s. Close the temporary check tab after verifying.
-2. Evaluate the results page (on the fresh/reloaded tab):
+Check before applying:
 
-```js
-(() => {
-  const t = document.body.innerText || '';
-  const rows = Array.from(document.querySelectorAll('tr'))
-    .map(tr => (tr.innerText || '').replace(/\s+/g, ' ').trim())
-    .filter(s => s.length > 20);
-  return {
-    url: location.href,
-    title: document.title,
-    noResults: /Tidak ada|No results|tidak ditemukan/i.test(t),
-    rows: rows.slice(0, 10),
-  };
-})()
+```bash
+cd "<workspace root>"
+cat application-log.md
+grep -inE "<company>|<domain>|<role keyword>|<recipient email>" application-log.md
 ```
 
-3. If `rows` is non-empty and `noResults` is false, a previous application exists. Do not compose or
-   send; report the date, recipient, and subject to the user and ask whether they want a follow-up
-   or are applying to a different role.
-4. If the recipient search is empty, repeat with `in:sent <domain>` (e.g. `in:sent taskdesk.dev`),
-   `in:sent "<Company>"`, and `in:sent "<Job Title>"` to catch applications sent to another address
-   at the same company. Also check workspace notes/logs if present.
-5. In Gmail, `in:sent` restricts results to sent mail; avoid a plain `to:` search alone because the
-   user may have received mail from the same address.
+If any matching row exists, stop: do not draft or submit another application. Report the existing
+entry (date, role, channel, status) and ask whether the user wants a follow-up or a different role
+at the same company; proceed only on explicit confirmation.
+
+Record after submitting (only after the portal success message or the email is verified in Sent):
+append one row matching the table header in `application-log.md`:
+
+```markdown
+| YYYY-MM-DD | Company | Role | https://portal-url or email@domain | Submitted / Sent | CV filename, assumptions, gaps |
+```
+
+Read the file back to confirm the row exists before reporting. Pending drafts that are not yet
+submitted go under `## Pending drafts`, not in the table.
 
 ## Gmail compose + attachment
 
 Summary of the proven flow:
-1. Run the Gmail duplicate check above first; only continue if no prior application exists.
+1. Run the application-log duplicate check above first; only continue if no prior entry exists.
 2. Open `https://mail.google.com/mail/u/0/#inbox`, take a large snapshot
    (`interactive:true, maxLines:1500, maxChars:100000`), click the `Compose` / `Tulis` button.
 3. Fill recipient, press Enter for the chip, fill Subject, fill Body (refresh snapshot each step).
@@ -207,3 +200,4 @@ Summary of the proven flow:
 6. For strong matches: click `Send` directly, confirm the dialog closed and the sent toast appears,
    then open `#sent` and verify the sent row + attachment. For stretch/ambiguous roles: show the
    final draft and wait for explicit confirmation before sending.
+7. After the email is verified in Sent, append the row to `application-log.md` and read it back.
