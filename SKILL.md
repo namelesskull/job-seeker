@@ -190,6 +190,15 @@ no official careers page/ATS/email for it, skip the role and tell the user about
 Avoid duplicate applications: before submitting, check whether the company/role was already
 applied to in this session or recorded in workspace notes.
 
+**Email duplicate check (mandatory before drafting/sending):** open Gmail search
+`https://mail.google.com/mail/u/0/#search/in%3Asent%20to%3A<recipient-email>` (URL-encoded) and
+inspect the results before composing anything. Also search `in:sent` with the recipient domain,
+company name, and role title (e.g. `in:sent taskdesk.dev`, `in:sent "<Job Title>"`). If any prior
+application is found, do not compose or send another email. Report the existing application (date,
+recipient, subject, thread) and ask whether the user wants a follow-up or is applying to a
+different role at the same company; only proceed on explicit confirmation. See the Gmail
+duplicate-check snippet in `references/search-and-apply-snippets.md`.
+
 ## 7. Draft the application
 
 Create an email or form-answer draft matching the role and application channel (template in
@@ -220,8 +229,10 @@ Create an email or form-answer draft matching the role and application channel (
   after seeing it before submitting. If the draft changes, show it again and ask again.
 
 Submitting:
-- Email: compose in Gmail, fill recipient, subject, body, attach the latest CV via the hidden file
-  input; verify recipient, subject, attachment, and body; click Send; confirm it appears in Sent.
+- Email: first run the Gmail Sent duplicate check above (recipient + domain/company + role); if a
+  previous application exists, stop and report it instead of sending. Otherwise compose in Gmail,
+  fill recipient, subject, body, attach the latest CV via the hidden file input; verify recipient,
+  subject, attachment, and body; click Send; confirm it appears in Sent.
 - Portal: fill the form, answer preliminary questions per CV/confirmed profile (or per the user's
   confirmation for stretch roles), upload the CV, submit, then verify the success page/confirmation
   and record the status.

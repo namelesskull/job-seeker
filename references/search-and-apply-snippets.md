@@ -156,18 +156,53 @@ Curl notes:
    the report. For stretch/ambiguous roles, show the final draft and wait for explicit confirmation.
 6. Re-verify all fields and the attachment → click Submit → check the success message.
 
+## Gmail duplicate check (before any email application)
+
+Check Gmail Sent before composing or sending an email application, so the same recipient/company/role
+is not applied to twice.
+
+1. Navigate to (URL-encode the query):
+   `https://mail.google.com/mail/u/0/#search/in%3Asent%20to%3A<recipient-email>`
+   Wait ~2.5s. If Gmail does not refresh, reload or open the URL in a fresh tab.
+2. Evaluate the results page:
+
+```js
+(() => {
+  const t = document.body.innerText || '';
+  const rows = Array.from(document.querySelectorAll('tr'))
+    .map(tr => (tr.innerText || '').replace(/\s+/g, ' ').trim())
+    .filter(s => s.length > 20);
+  return {
+    url: location.href,
+    title: document.title,
+    noResults: /Tidak ada|No results|tidak ditemukan/i.test(t),
+    rows: rows.slice(0, 10),
+  };
+})()
+```
+
+3. If `rows` is non-empty and `noResults` is false, a previous application exists. Do not compose or
+   send; report the date, recipient, and subject to the user and ask whether they want a follow-up
+   or are applying to a different role.
+4. If the recipient search is empty, repeat with `in:sent <domain>` (e.g. `in:sent taskdesk.dev`),
+   `in:sent "<Company>"`, and `in:sent "<Job Title>"` to catch applications sent to another address
+   at the same company. Also check workspace notes/logs if present.
+5. In Gmail, `in:sent` restricts results to sent mail; avoid a plain `to:` search alone because the
+   user may have received mail from the same address.
+
 ## Gmail compose + attachment
 
 Summary of the proven flow:
-1. Open `https://mail.google.com/mail/u/0/#inbox`, take a large snapshot
+1. Run the Gmail duplicate check above first; only continue if no prior application exists.
+2. Open `https://mail.google.com/mail/u/0/#inbox`, take a large snapshot
    (`interactive:true, maxLines:1500, maxChars:100000`), click the `Compose` / `Tulis` button.
-2. Fill recipient, press Enter for the chip, fill Subject, fill Body (refresh snapshot each step).
-3. Attach the CV: in the dialog that has `input[name="subjectbox"]`, get
+3. Fill recipient, press Enter for the chip, fill Subject, fill Body (refresh snapshot each step).
+4. Attach the CV: in the dialog that has `input[name="subjectbox"]`, get
    `input[type="file"]`, remove `aria-hidden`/`tabindex`, make it visible at 20x20
    (`position:fixed; opacity:0.01; z-index:999999; display:block`), refresh the snapshot and find
    `[button] "Choose Files"`, then call `tools.browser.files.upload` with the CV path.
-4. Verify via evaluate: recipient, subject, attachment filename, body. Ensure no forbidden text
+5. Verify via evaluate: recipient, subject, attachment filename, body. Ensure no forbidden text
    (e.g. an old domain).
-5. For strong matches: click `Send` directly, confirm the dialog closed and the sent toast appears,
+6. For strong matches: click `Send` directly, confirm the dialog closed and the sent toast appears,
    then open `#sent` and verify the sent row + attachment. For stretch/ambiguous roles: show the
    final draft and wait for explicit confirmation before sending.
