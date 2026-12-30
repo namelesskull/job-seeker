@@ -1,173 +1,173 @@
 ---
 name: job-seeker
-description: Alur lengkap mencari lowongan dan melamar kerja untuk semua bidang: minta upload CV, pastikan Gmail dan LinkedIn sudah login (atau minta user import browser lewat Browser options > Import), audit CV ATS-friendly, cari lowongan lewat postingan dan people search LinkedIn (kandidat yang TIDAK open to work), verifikasi perusahaan, utamakan apply via career portal website resmi atau email (hindari LinkedIn Jobs), lalu buat draft dan kirim hanya setelah konfirmasi eksplisit pengguna. Gunakan saat pengguna minta cari loker, melamar kerja, atau menyiapkan lamaran.
+description: Generic end-to-end job seeking workflow for any field: ask the user to upload a CV, verify Gmail and LinkedIn are logged in (or ask the user to import the browser via Browser options > Import), audit the CV for ATS friendliness, search openings via LinkedIn posts and people search (candidates who are NOT open to work), verify the company, prefer applying through the official company career portal or email (avoid LinkedIn Jobs), then draft the application and submit only after explicit user confirmation. Use when the user asks to find jobs, apply for jobs, or prepare applications.
 ---
 
 # Job Seeker
 
-Alur generik job seeking (semua bidang, bukan hanya software engineer). Path skill relatif terhadap
-folder ini; workspace root adalah `../../..` dan berisi CV user.
+Generic job seeking flow for any field (not just software engineering). Paths in this skill are
+relative to this skill directory; the workspace root is `../../..` and holds the user's CV.
 
 ## 0. Ground rules
 
-- Jangan pernah klik **Send / Submit** sebelum user mengonfirmasi eksplisit draft final + lampiran
-  (atau field form final).
-- Jangan fabrikasi kualifikasi, metrik, gelar, sertifikasi, kesediaan relokasi, izin kerja,
-  ketersediaan, atau gaji.
-- Semua klaim lamaran harus berasal dari CV yang diupload atau fakta yang dikonfirmasi user.
-  Jika user minta menambah skill yang belum ada di CV, tambahkan di email/form, sebutkan bahwa
-  CV masih belum mencantumkannya, dan jangan edit CV diam-diam.
-- Jangan simpan password, token, atau session data di skill/referensi.
-- Komunikasi dengan user dalam Bahasa Indonesia, ringkas dan jelas.
-- Hanya gunakan file CV terbaru yang diupload user. Jangan melampirkan CV versi lama di workspace
-  kecuali user memintanya.
+- Never click **Send / Submit** until the user explicitly confirms the final draft and attachment
+  (or final form fields).
+- Do not fabricate qualifications, metrics, degrees, certifications, relocation willingness, work
+  authorization, availability, or salary expectations.
+- Every claim in an application must come from the uploaded CV or a fact confirmed by the user.
+  If the user asks to add a skill that is not in the CV, add it to the email/form, say that the CV
+  still does not list it, and do not silently edit the CV.
+- Do not store passwords, tokens, or session data in this skill or its references.
+- Communicate with the user in Indonesian, concise and clear.
+- Only use the latest CV file uploaded by the user. Do not attach an older CV in the workspace
+  unless the user asks for it.
 
-Referensi:
-- `references/cv-ats-checklist.md` — checklist audit ATS.
-- `references/search-and-apply-snippets.md` — snippet LinkedIn/people search, cek login browser,
-  endpoint ATS, upload lampiran, verifikasi.
-- `references/application-draft.md` — template draft email/form generik.
+References:
+- `references/cv-ats-checklist.md` — ATS audit checklist.
+- `references/search-and-apply-snippets.md` — browser login checks, LinkedIn posts/people search
+  snippets, ATS endpoints, attachment upload, verification.
+- `references/application-draft.md` — generic email/form draft template.
 
-## 1. Syarat awal: minta user upload CV dulu
+## 1. Prerequisite: ask the user to upload a CV first
 
-Sebelum mencari lowongan, pastikan CV sudah ada.
+Before searching for openings, make sure a CV exists.
 
-1. Cek workspace root untuk file CV dari user.
-2. Jika belum ada file CV yang jelas (atau user belum menyebut CV mana yang dipakai), **minta user
-   upload CV dulu**. Jangan lanjut ke pencarian lowongan sebelum CV tersedia.
-3. Setelah ada, verifikasi file:
-   - `pdfinfo <file>` — jumlah halaman, ukuran, format.
-   - `pdftotext -layout <file> -` — teks terbaca (bukan scan).
-   - `pdffonts <file>` — font ter-embed.
-   - Catat nama file persis sebagai lampiran resmi.
-4. Tanyakan target karier sekilas bila belum jelas: bidang/role yang dicari, lokasi yang
-   diinginkan (termasuk remote), preferensi onsite/hybrid, negara yang dipertimbangkan, dan
-   apakah bersedia relokasi/butuh visa.
+1. Check the workspace root for the user's CV file.
+2. If there is no clear CV file yet (or the user has not said which CV to use), **ask the user to
+   upload the CV first**. Do not start searching before a CV is available.
+3. Once available, verify the file:
+   - `pdfinfo <file>` — page count, size, format.
+   - `pdftotext -layout <file> -` — text is extractable (not a scan).
+   - `pdffonts <file>` — embedded fonts.
+   - Note the exact filename to use as the official attachment.
+4. Briefly ask for the target if unclear: field/role, desired location (including remote),
+   onsite/hybrid preference, countries of interest, and whether relocation/visa sponsorship is
+   needed.
 
-## 2. Pastikan browser Gmail dan LinkedIn sudah login
+## 2. Verify browser Gmail and LinkedIn are logged in
 
-Gunakan tab browser yang ada dan periksa status login sebelum riset.
+Use the existing browser tabs and check login status before research.
 
-1. Cek `tools.browser.tabs.list()` untuk tab Gmail (`mail.google.com`) dan LinkedIn
-   (`linkedin.com`), atau buka URL-nya.
-2. Verifikasi login lewat elemen yang hanya muncul saat login:
-   - Gmail: inbox tampil dan tombol tulis (`Tulis` / `Compose`) tersedia.
-   - LinkedIn: feed/profil tampil, tombol navigasi akun terlihat, atau halaman search bisa diakses
-     tanpa redirect ke login.
-3. Jika salah satunya belum login / belum ada sesi browser:
-   - **Minta user import browser** lewat menu browser: titik tiga di pojok kanan atas browser
-     → **Browser options** → **Import**.
-   - Jelaskan bahwa ini agar sesi Gmail/LinkedIn yang sudah login di browser user terbawa.
-   - Jangan minta password atau mencoba login sendiri, dan jangan gunakan akun lain.
-4. Jika Gmail belum login, email tidak bisa dikirim lewat akun user; tawarkan apply via form/portal
-   saja, atau tunggu user menyelesaikan import.
+1. Check `tools.browser.tabs.list()` for Gmail (`mail.google.com`) and LinkedIn
+   (`linkedin.com`) tabs, or open the URLs.
+2. Verify login through elements that only appear when logged in:
+   - Gmail: inbox is visible and the compose button (`Compose` / `Tulis`) is available.
+   - LinkedIn: feed/profile is visible, account navigation is shown, or search pages load without
+     redirecting to login.
+3. If either is not logged in / no browser session exists:
+   - **Ask the user to import the browser** via the browser menu: three dots at the top right of
+     the browser → **Browser options** → **Import**.
+   - Explain this brings over the logged-in Gmail/LinkedIn session from the user's browser.
+   - Never ask for passwords or attempt to log in yourself, and never use another account.
+4. If Gmail is not logged in, email cannot be sent from the user's account; offer portal/form
+   applications only, or wait for the user to finish the browser import.
 
-## 3. Audit CV ATS-friendly
+## 3. Audit the CV for ATS friendliness
 
-Setelah CV ada dan browser siap, audit CV sebelum mulai melamar (detail di
+Once the CV exists and the browser is ready, audit the CV before applying (details in
 `references/cv-ats-checklist.md`).
 
-Cek minimal:
-- Teks bisa dibaca mesin (`pdftotext` tidak kosong) dan urutan baca wajar.
-- Satu kolom, tanpa tabel/teks dalam gambar/text box untuk informasi penting.
-- Heading standar dan konsisten (`Summary`, `Experience`, `Skills`, `Education`, dst.).
-- Info kontak berupa teks biasa di body (nama, email, telepon, lokasi, LinkedIn/portal).
-- Tanggal konsisten, bullet point ringkas, kata kunci sesuai role target.
-- Tidak ada grafik/rating skill, ikon penting, atau font aneh.
-- Panjang wajar (umumnya 1–2 halaman), tidak ada link/domain nonaktif.
+Check at minimum:
+- Text is machine-readable (`pdftotext` is not empty) and reading order is sensible.
+- Single column; no tables, images, or text boxes holding key information.
+- Standard, consistent headings (`Summary`, `Experience`, `Skills`, `Education`, etc.).
+- Contact info as plain text in the body (name, email, phone, location, LinkedIn/portfolio).
+- Consistent dates, concise bullet points, keywords matching the target role.
+- No skill graphs/ratings, critical icons, or unusual fonts.
+- Reasonable length (typically 1–2 pages); no dead links/domains.
 
-Jika CV belum ATS-friendly atau bisa diperbaiki:
-1. Sampaikan temuan spesifik dan tawarkan revisi dari Anda.
-2. Minta data yang menurut Anda belum dicantumkan: pencapaian terukur, tools/skill yang
-   relevan, portofolio/GitHub/link karya, sertifikasi, rentang kerja yang kosong, ringkasan
-   profil, atau pencapaian kuantitatif lain. Jangan mengarang pengganti.
-3. Jika user setuju, revisi CV (buat file baru / backup file lama dulu) dan verifikasi ulang
-   dengan `pdftotext`, `pdfinfo`, `pdffonts` sebelum dipakai melamar.
+If the CV is not ATS friendly or can be improved:
+1. Share specific findings and offer a revision.
+2. Ask for data you believe is missing: measurable achievements, relevant tools/skills,
+   portfolio/GitHub/work links, certifications, unexplained employment gaps, profile summary, or
+   other quantified achievements. Never invent replacements.
+3. If the user agrees, revise the CV (create a new file / back up the old one first) and re-verify
+   with `pdftotext`, `pdfinfo`, and `pdffonts` before using it to apply.
 
-## 4. Cari lowongan lewat postingan dan people search LinkedIn
+## 4. Find openings via LinkedIn posts and people search
 
-Jangan gunakan menu LinkedIn Jobs untuk melamar (lihat aturan apply di langkah 5). Sumber
-pencarian: **postingan LinkedIn** dan **people search**.
+Do not use the LinkedIn Jobs tab to apply (see application rules in step 5). Search sources:
+**LinkedIn posts** and **people search**.
 
-### 4a. Postingan (posts)
+### 4a. Posts
 
-- Cari di LinkedIn content search, filter `past-week`, sort `date_posted`.
-- Query generik sesuai role/bidang + sinonim (contoh: `lowongan <role>`, `hiring <role>`,
-  `lowongan <role> remote`, `hiring <role> <negara>`). Sesuaikan dengan CV user.
-- Buka postingan lengkap bila terpotong; ekstrak nama perusahaan, role, lokasi, syarat, dan
-  cara melamar (email/portal/link).
-- Resolve link shortener (`lnkd.in`, `bit.ly`, dll.) dengan curl `-sL`.
-- Verifikasi email recruiter (domain, MX) dan pastikan lowongannya nyata.
+- Search LinkedIn content search, filtered by `past-week`, sorted by `date_posted`.
+- Generic queries based on the user's role/field + synonyms (e.g. `lowongan <role>`,
+  `hiring <role>`, `lowongan <role> remote`, `hiring <role> <country>`). Adapt to the user's CV.
+- Open the full post if truncated; extract company name, role, location, requirements, and how to
+  apply (email/portal/link).
+- Resolve short links (`lnkd.in`, `bit.ly`, etc.) with `curl -sL`.
+- Verify recruiter emails (domain, MX) and confirm the opening is real.
 
-### 4b. People search (kandidat yang TIDAK open to work)
+### 4b. People search (candidates who are NOT open to work)
 
-- Cari orang dengan role mirip (bukan kandidat yang tampil sebagai #opentowork) untuk menemukan
-  perusahaan yang relevan.
-- Deteksi `open to work` / `#opentowork` dari teks kartu dan alt foto; **buang** kandidat yang
-  open to work.
-- Dari tiap orang: ambil perusahaan asal → kunjungi website perusahaan → cari halaman careers /
-  portal rekrutmen / email resmi.
-- Verifikasi opening nyata di career page/portal resmi atau ATS perusahaan (lihat endpoint ATS di
-  `references/search-and-apply-snippets.md`). Jangan biarkan postingan kedaluwarsa/tutup lolos.
+- Search for people with similar roles (not candidates flagged `#opentowork`) to discover relevant
+  companies.
+- Detect `open to work` / `#opentowork` from card text and photo alt text; **drop** candidates who
+  are open to work.
+- For each person: take their current company → visit the company website → find the careers page,
+  official recruitment portal, or email.
+- Verify the opening is live on the official career page/portal or the company's ATS (see ATS
+  endpoints in `references/search-and-apply-snippets.md`). Do not let expired/closed postings slip
+  through.
 
-### 4c. Filter kecocokan
+### 4c. Fit filter
 
-Untuk setiap role catat: judul, perusahaan, lokasi/work mode (remote/hybrid/onsite), gaji bila
-tercantum, syarat utama, match vs gap terhadap CV (termasuk syarat gelar, level, bahasa, izin
-kerja), dan cara apply. Prioritaskan lowongan remote/lokasi yang user inginkan dan jalur apply
-yang sesuai (portal resmi/email).
+For each role record: title, company, location/work mode (remote/hybrid/onsite), salary if listed,
+key requirements, match vs gaps against the CV (including degree, seniority, language, and work
+authorization requirements), and how to apply. Prioritize roles matching the user's remote/location
+preferences and official portal/email application paths.
 
-## 5. Shortlist dan minta user memilih
+## 5. Shortlist and ask the user to pick
 
-Tampilkan shortlist ringkas (5–10 role) dalam tabel Bahasa Indonesia. Jangan lebih-lebihkan
-kecocokan; tulis gap atau ketidaksesuaian apa adanya. Sertakan untuk role yang dilewati alasan
-singkatnya. Tunggu user memilih nomor role yang ingin dilamar.
+Present a compact shortlist (5–10 roles) as a table in Indonesian. Do not overstate fit; state
+gaps or mismatches plainly. Include brief reasons for roles skipped. Wait for the user to choose
+which role(s) to apply to.
 
-## 6. Utamakan apply via career portal resmi atau email
+## 6. Prefer applying via the official career portal or email
 
-Urutan prioritas:
-1. **Career portal di website resmi perusahaan** (termasuk portal ATS yang ditautkan dari career
-   page resmi).
-2. **Email** (alamat resmi/recruiter yang terverifikasi).
-3. LinkedIn Easy Apply / LinkedIn Jobs hanya sebagai pilihan terakhir, dan hanya bila user
-   menyetujuinya; utamakan tetap melapor lewat portal/email bila tersedia.
+Priority order:
+1. **Career portal on the company's official website** (including an ATS portal linked from the
+   official career page).
+2. **Email** (verified official/recruiter address).
+3. LinkedIn Easy Apply / LinkedIn Jobs only as a last resort, and only if the user agrees; still
+   prefer reporting via portal/email when available.
 
-Hindari apply dari LinkedIn Jobs. Jika satu-satunya lowongan yang ditemukan hanya ada di LinkedIn
-Jobs, coba cari jalur resmi di website perusahaan dulu; bila tidak ada, sampaikan keterbatasan
-itu ke user sebelum lanjut.
+Avoid applying from LinkedIn Jobs. If the only listing found is on LinkedIn Jobs, first look for an
+official application path on the company website; if none exists, tell the user about that
+limitation before proceeding.
 
-## 7. Draft lamaran
+## 7. Draft the application
 
-Buat draft email atau jawaban form sesuai role dan jalur apply (template di
+Create an email or form-answer draft matching the role and application channel (template in
 `references/application-draft.md`).
 
-- Role umum: sesuaikan isi dengan bidang user; jangan memaksakan istilah software engineering.
-- Ambil 2–3 kalimat bukti dari CV (pengalaman, skill yang cocok, 1–2 pencapaian nyata).
-- Jika user memilih apply via portal: siapkan semua field form (nama, email, telepon, lokasi,
-  pertanyaan kualifikasi/visa, upload CV, message/cover letter).
-- Jika email: siapkan Kepada, Subjek (`Application for <Job Title> - <Nama>`), lampiran CV,
-  dan isi.
-- Jika postingan meminta hal tambahan (contoh: link portofolio, daftar proyek, cerita studi
-  kasus), minta data tersebut ke user; jangan dikarang.
-- Sebutkan item yang belum bisa diklaim (izin kerja, relokasi, ketersediaan, gaji) dan minta
-  konfirmasi user.
+- Any field: tailor the content to the user's profession; do not force software-engineering jargon.
+- Use 2–3 evidence sentences from the CV (experience, relevant skills, 1–2 real achievements).
+- For portal applications: prepare every form field (name, email, phone, location, eligibility/visa
+  questions, CV upload, message/cover letter).
+- For email: prepare To, Subject (`Application for <Job Title> - <Name>`), CV attachment, and body.
+- If the posting asks for extras (e.g. portfolio link, project list, case study), ask the user for
+  that data; never make it up.
+- Flag anything that cannot be claimed yet (work authorization, relocation, availability, salary)
+  and ask the user to confirm it.
 
-## 8. Tampilkan draft final, tunggu konfirmasi eksplisit, lalu kirim
+## 8. Show the final draft, wait for explicit confirmation, then submit
 
-Tampilkan ke user:
-- Untuk email: Kepada, Subjek, Lampiran (nama file + ukuran), Isi.
-- Untuk portal: ringkasan semua field + isi message/cover letter + lampiran.
-- Contoh pertanyaan penutup: `Kirim sekarang?` / `Submit lamaran sekarang?`
+Show the user:
+- Email: To, Subject, Attachment (filename + size), Body.
+- Portal: summary of all fields + message/cover letter + attachment.
+- Closing question example: `Send now?` / `Submit application now?`
 
-Hanya lanjut setelah user memberi konfirmasi eksplisit setelah draft final ditampilkan. Jika
-draft berubah, tampilkan ulang dan minta konfirmasi lagi.
+Proceed only after the user gives explicit confirmation after seeing the final draft. If the draft
+changes, show it again and ask for confirmation again.
 
-Pengiriman:
-- Email: buat draft di Gmail (compose), isi penerima, subjek, isi, lampirkan CV lewat input file
-  tersembunyi; verifikasi penerima, subjek, lampiran, dan isi; klik Kirim; cek di folder Sent.
-- Portal: isi form, pilih jawaban pertanyaan preliminer sesuai konfirmasi user, upload CV,
-  submit, lalu verifikasi halaman sukses/konfirmasi dan catat statusnya.
+Submitting:
+- Email: compose in Gmail, fill recipient, subject, body, attach the CV via the hidden file input;
+  verify recipient, subject, attachment, and body; click Send; confirm it appears in Sent.
+- Portal: fill the form, answer preliminary questions per the user's confirmation, upload the CV,
+  submit, then verify the success page/confirmation and record the status.
 
-Setelah terkirim, laporkan ke user: perusahaan, role, jalur apply, lampiran, waktu, dan status
-(sukses / di folder Sent / pesan konfirmasi). Sertakan catatan bila ada asumsi (misalnya jawaban
-visa) atau langkah berikutnya (tes/assessment, cek email/spam).
+After submitting, report to the user: company, role, application channel, attachment, time, and
+status (success / in Sent / confirmation message). Include notes for any assumptions (e.g. visa
+answer) or next steps (tests/assessments, check email/spam).

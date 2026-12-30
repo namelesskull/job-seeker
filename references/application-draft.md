@@ -1,44 +1,44 @@
-# Draft Lamaran (Generik)
+# Application Draft (Generic)
 
-Aturan:
-- Semua klaim harus ada di CV user atau dikonfirmasi user. Jangan mengarang gelar, sertifikasi,
-  metrik, izin kerja, relokasi, ketersediaan, atau ekspektasi gaji.
-- Sesuaikan dengan bidang/role: gunakan istilah yang relevan dengan CV user, bukan asumsi
-  software engineering.
-- Sertakan minimal 1–2 pencapaian konkret dari CV.
-- Ringkas: 3–4 paragraf pendek.
+Rules:
+- Every claim must be in the user's CV or confirmed by the user. Never invent degrees,
+  certifications, metrics, work authorization, relocation, availability, or salary expectations.
+- Adapt to the field/role: use terminology relevant to the user's CV instead of assuming software
+  engineering.
+- Include at least 1–2 concrete achievements from the CV.
+- Keep it concise: 3–4 short paragraphs.
 
 ## Email
 
-Subjek: `Application for <Job Title> - <Nama>`
+Subject: `Application for <Job Title> - <Name>`
 
 ```text
-Dear <Nama Recruiter / Hiring Team>,
+Dear <Recruiter Name / Hiring Team>,
 
-I am writing to apply for the <Job Title> position in <Lokasi / Remote / Hybrid>, as advertised on <LinkedIn / company careers page / <sumber>>.
+I am writing to apply for the <Job Title> position in <Location / Remote / Hybrid>, as advertised on <LinkedIn / company careers page / <source>>.
 
-I am a <posisi/judul profesional> with <X years> of experience in <bidang>. <2 kalimat bukti: skill yang relevan dengan lowongan + pencapaian nyata dari CV>. <Opsional: ketersediaan mulai <Bulan Tahun> bila sudah dikonfirmasi dan relevan>.
+I am a <professional title> with <X years> of experience in <field>. <2 sentences of evidence: skills relevant to the posting + a real achievement from the CV>. <Optional: availability from <Month Year> if confirmed and relevant>.
 
-I have attached my resume for your review. I would welcome the opportunity to discuss how my experience can contribute to your team. You can reach me at <email> or <telepon>.
+I have attached my resume for your review. I would welcome the opportunity to discuss how my experience can contribute to your team. You can reach me at <email> or <phone>.
 
 Thank you for your time and consideration.
 
 Sincerely,
-<Nama>
+<Name>
 <LinkedIn / portfolio>
 ```
 
-Lampiran: file CV terbaru dari workspace (nama file persis; sebutkan ukurannya saat menampilkan
-draft ke user).
+Attachment: the latest CV file from the workspace (exact filename; mention its size when showing the
+draft to the user).
 
 ## Portal / form
 
-Siapkan satu ringkasan berisi:
-- Field identitas: nama, email (+ konfirmasi), telepon, lokasi/negara, LinkedIn/portofolio.
-- Upload CV: nama file terbaru.
-- Message/cover letter: adaptasi dari email di atas, fokus pada role.
-- Pertanyaan khusus (visa, izin kerja, ekspektasi gaji, tanggal mulai, pertanyaan teknis):
-  jawab hanya setelah user mengonfirmasi. Bila ragu, tanyakan.
+Prepare a summary containing:
+- Identity fields: name, email (+ confirmation), phone, location/country, LinkedIn/portfolio.
+- CV upload: latest filename.
+- Message/cover letter: adapted from the email above, focused on the role.
+- Special questions (visa, work authorization, salary expectations, start date, technical
+  questions): answer only after user confirmation. If unsure, ask.
 
-Sebelum submit, tampilkan ringkasan field + isi message + lampiran, lalu minta konfirmasi
-eksplisit.
+Before submitting, show the field summary + message + attachment, then ask for explicit
+confirmation.

@@ -1,43 +1,41 @@
 # CV ATS Checklist
 
-Gunakan untuk audit CV sebelum mencari/melamar. ATS (Applicant Tracking System) membaca teks,
-bukan tampilan visual. Semua temuan harus disampaikan spesifik dan dapat diperbaiki.
+Use this to audit a CV before searching/applying. ATS (Applicant Tracking System) reads text, not
+visual design. All findings must be specific and actionable.
 
-## Cara cek cepat
+## Quick checks
 
 ```bash
-pdfinfo "<file-cv>.pdf"
-pdftotext -layout "<file-cv>.pdf" -
-pdffonts "<file-cv>.pdf"
+pdfinfo "<cv-file>.pdf"
+pdftotext -layout "<cv-file>.pdf" -
+pdffonts "<cv-file>.pdf"
 ```
 
-- `pdftotext` kosong/berantakan → kemungkinan scan/gambar atau layout multi-kolom yang sulit dibaca.
-- Periksa urutan hasil ekstrak: apakah nama, kontak, pengalaman, pendidikan terbaca berurutan.
-- Cek tautan (`pdftotext`/`strings` atau `pdftotext` metadata) tidak ada domain mati.
+- Empty/garbled `pdftotext` output → likely a scan/image or a multi-column layout that parses badly.
+- Check extraction order: name, contact, experience, and education should read in a sensible order.
+- Check links (`pdftotext`/`strings` or PDF metadata) for dead domains.
 
 ## Checklist
 
-- [ ] Satu kolom utama; urutan baca kiri ke kanan atas ke bawah.
-- [ ] Teks asli (bukan gambar) untuk semua isi penting.
-- [ ] Tanpa tabel, text box, header/footer untuk info penting, atau kolom berdampingan.
-- [ ] Heading standar: Summary/Professional Summary, Skills, Work Experience/Experience,
-      Education, Projects/Certifications (sesuai bidang).
-- [ ] Nama, email, telepon, lokasi, dan LinkedIn/portofolio berupa teks biasa, bukan ikon/logo.
-- [ ] Tanggal konsisten (mis. `Month YYYY - Month YYYY`) dan tanpa typo.
-- [ ] Bullet point ringkas, diawali kata kerja/aksi, tidak berupa paragraf panjang.
-- [ ] File PDF dengan font ter-embed; hindari DOCX yang berubah layout, atau kirim sesuai
-      permintaan lowongan.
-- [ ] Keyword relevan dengan role target muncul wajar di skill/pengalaman, tanpa keyword stuffing.
-- [ ] Tanpa grafik rating skill, bintang, atau progress bar.
-- [ ] Panjang wajar (1–2 halaman) dan padat informasi.
-- [ ] Tidak ada klaim yang tidak dimiliki/tidak dapat dibuktikan.
-- [ ] Jika ada perubahan, simpan versi lama; jangan timpa file asli tanpa izin.
+- [ ] One main column; reading order top-to-bottom, left-to-right.
+- [ ] Real text (not images) for all important content.
+- [ ] No tables, text boxes, important header/footer content, or side-by-side columns.
+- [ ] Standard headings: Summary/Professional Summary, Skills, Work Experience/Experience,
+      Education, Projects/Certifications (as relevant).
+- [ ] Name, email, phone, location, and LinkedIn/portfolio are plain text, not icons/logos.
+- [ ] Consistent dates (e.g. `Month YYYY - Month YYYY`) with no typos.
+- [ ] Concise bullets starting with action verbs, not long paragraphs.
+- [ ] PDF with embedded fonts; avoid DOCX unless the posting asks for it.
+- [ ] Role-relevant keywords appear naturally in skills/experience without stuffing.
+- [ ] No skill rating charts, stars, or progress bars.
+- [ ] Reasonable length (1–2 pages) and information-dense.
+- [ ] No claims the user does not have or cannot substantiate.
+- [ ] If modified, keep the old version; do not overwrite the original without permission.
 
-## Jika menemukan masalah
+## If issues are found
 
-1. Jelaskan temuan spesifik (contoh: "keterampilan masih berupa progress bar sehingga tidak
-   terbaca ATS").
-2. Jelaskan perbaikan yang ditawarkan.
-3. Minta data yang belum ada di CV: pencapaian terukur, tools yang dikuasai, portofolio/link
-   karya, sertifikasi, taman kerja, atau klarifikasi gap.
-4. Revisi hanya setelah user setuju, lalu cek ulang PDF hasil revisi.
+1. Explain the specific finding (e.g. "skills are shown as progress bars, so ATS cannot read them").
+2. Describe the proposed fix.
+3. Ask for missing CV data: measurable achievements, tools mastered, portfolio/work links,
+   certifications, employment gaps, or clarifications.
+4. Revise only after the user agrees, then re-check the resulting PDF.
