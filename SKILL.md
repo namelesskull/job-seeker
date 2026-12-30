@@ -1,6 +1,6 @@
 ---
 name: job-seeker
-description: Generic end-to-end job seeking workflow for any field: ask the user to upload a CV, verify Gmail and LinkedIn are logged in (or ask the user to import the browser via Browser options > Import), audit the CV for ATS friendliness, search openings via LinkedIn posts and people search (candidates who are NOT open to work), verify the company, prefer applying through the official company career portal or email (avoid LinkedIn Jobs), then draft the application and submit only after explicit user confirmation. Use when the user asks to find jobs, apply for jobs, or prepare applications.
+description: Generic end-to-end job seeking workflow for any field: immediately open the browser to Gmail and LinkedIn so the user sees whether they are logged in (or ask the user to import the browser via Browser options > Import), ask the user to upload a CV, audit the CV for ATS friendliness, search openings via LinkedIn posts and people search (candidates who are NOT open to work), verify the company, prefer applying through the official company career portal or email (avoid LinkedIn Jobs), then draft the application and submit only after explicit user confirmation. Use when the user asks to find jobs, apply for jobs, or prepare applications.
 ---
 
 # Job Seeker
@@ -44,22 +44,28 @@ Before searching for openings, make sure a CV exists.
    onsite/hybrid preference, countries of interest, and whether relocation/visa sponsorship is
    needed.
 
-## 2. Verify browser Gmail and LinkedIn are logged in
+## 2. Open the browser and check Gmail/LinkedIn login as soon as the skill loads
 
-Use the existing browser tabs and check login status before research.
+When this skill is loaded, immediately open the browser and navigate to Gmail and LinkedIn so the
+user can see whether they are logged in — do this before starting any research.
 
-1. Check `tools.browser.tabs.list()` for Gmail (`mail.google.com`) and LinkedIn
-   (`linkedin.com`) tabs, or open the URLs.
-2. Verify login through elements that only appear when logged in:
+1. Open the browser tabs right away (reuse existing tabs or open new ones with
+   `tools.browser.tabs.open`):
+   - Gmail: `https://mail.google.com/mail/u/0/#inbox`
+   - LinkedIn: `https://www.linkedin.com/feed/`
+2. Wait for the pages to load, then take a snapshot (and/or screenshot) so the user can visually
+   confirm the login state.
+3. Verify login through elements that only appear when logged in:
    - Gmail: inbox is visible and the compose button (`Compose` / `Tulis`) is available.
-   - LinkedIn: feed/profile is visible, account navigation is shown, or search pages load without
-     redirecting to login.
-3. If either is not logged in / no browser session exists:
+   - LinkedIn: feed/profile is visible, account navigation is shown, or the page does not redirect
+     to login.
+4. Report the status to the user explicitly, e.g. `Gmail: sudah login` / `LinkedIn: belum login`.
+5. If either is not logged in / no browser session exists:
    - **Ask the user to import the browser** via the browser menu: three dots at the top right of
      the browser → **Browser options** → **Import**.
    - Explain this brings over the logged-in Gmail/LinkedIn session from the user's browser.
    - Never ask for passwords or attempt to log in yourself, and never use another account.
-4. If Gmail is not logged in, email cannot be sent from the user's account; offer portal/form
+6. If Gmail is not logged in, email cannot be sent from the user's account; offer portal/form
    applications only, or wait for the user to finish the browser import.
 
 ## 3. Audit the CV for ATS friendliness
