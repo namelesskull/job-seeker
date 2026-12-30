@@ -1,6 +1,6 @@
 ---
 name: job-seeker
-description: Generic end-to-end job seeking workflow for any field: immediately open the browser to Gmail and LinkedIn so the user sees whether they are logged in (or ask the user to import the browser via Browser options > Import), ask the user to upload a CV, audit the CV for ATS friendliness, search openings via LinkedIn posts and people search (candidates who are NOT open to work), verify the company, prefer applying through the official company career portal or email (avoid LinkedIn Jobs), then draft the application and submit only after explicit user confirmation. Use when the user asks to find jobs, apply for jobs, or prepare applications.
+description: Generic end-to-end job seeking workflow for any field: immediately open the browser to Gmail and LinkedIn so the user sees whether they are logged in (or ask the user to import the browser via Browser options > Import), ask the user to upload a CV, audit the CV for ATS friendliness, discover openings across job listing platforms (JobStreet, LinkedIn, Indeed, Glassdoor, remote boards, etc.) and LinkedIn posts/people search (candidates who are NOT open to work), verify each opening on the company's official careers page or ATS, never apply through job listing portals, apply only via the company's official career portal or email, and auto-apply for strong matches without asking for confirmation first. Use when the user asks to find jobs, apply for jobs, or prepare applications.
 ---
 
 # Job Seeker
@@ -10,13 +10,33 @@ relative to this skill directory; the workspace root is `../../..` and holds the
 
 ## 0. Ground rules
 
-- Never click **Send / Submit** until the user explicitly confirms the final draft and attachment
-  (or final form fields).
+- **Discovery vs. application:** job listing platforms (JobStreet/SEEK, LinkedIn Jobs, Indeed,
+  Glassdoor, Wellfound, remote boards, etc.) are for **discovery only**. Never submit an
+  application through them — no JobStreet Quick apply, no LinkedIn Easy Apply, no Indeed Apply, no
+  board-hosted apply flow. Always apply through the company's official channel: a careers portal on
+  the company's own website (or the ATS linked from it) or a verified official email.
+- **Auto-apply for strong matches:** if a role is a strong match (definition below) and a live
+  official channel exists, prepare and submit the application directly — do not ask the user to
+  pick or confirm first. Report what was submitted, the channel, assumptions, and confirmation
+  right after. Ask the user first only for stretch/ambiguous roles or when a mandatory
+  credential/eligibility fact is missing.
+- **Strong match definition:** the role title and core stack/responsibilities match the CV;
+  seniority is within reach (no hard requirement far above the candidate's experience);
+  location/remote/work-authorization is compatible with the candidate's confirmed preferences; the
+  posting is live on the official channel; and no blocking gap (required degree, license, language,
+  residency, visa) applies.
+- **Stretch/ambiguous roles** (gaps in required degree, years, stack, eligibility, or unclear
+  official channel): list them for the user with gaps stated plainly; apply only if the user picks
+  them.
 - Do not fabricate qualifications, metrics, degrees, certifications, relocation willingness, work
   authorization, availability, or salary expectations.
 - Every claim in an application must come from the uploaded CV or a fact confirmed by the user.
   If the user asks to add a skill that is not in the CV, add it to the email/form, say that the CV
   still does not list it, and do not silently edit the CV.
+- For a strong-match application, fill required non-credential fields (expected salary, notice
+  period, earliest start) from confirmed profile defaults. If none exist, use a conservative value
+  consistent with the posting range/confirmed availability and flag the assumption in the final
+  report.
 - Do not store passwords, tokens, or session data in this skill or its references.
 - Communicate with the user in Indonesian, concise and clear.
 - Only use the latest CV file uploaded by the user. Do not attach an older CV in the workspace
@@ -24,8 +44,8 @@ relative to this skill directory; the workspace root is `../../..` and holds the
 
 References:
 - `references/cv-ats-checklist.md` — ATS audit checklist.
-- `references/search-and-apply-snippets.md` — browser login checks, LinkedIn posts/people search
-  snippets, ATS endpoints, attachment upload, verification.
+- `references/search-and-apply-snippets.md` — browser login checks, multi-platform job discovery,
+  JobStreet/LinkedIn snippets, ATS endpoints, attachment upload, verification.
 - `references/application-draft.md` — generic email/form draft template.
 
 ## 1. Prerequisite: ask the user to upload a CV first
@@ -90,12 +110,30 @@ If the CV is not ATS friendly or can be improved:
 3. If the user agrees, revise the CV (create a new file / back up the old one first) and re-verify
    with `pdftotext`, `pdfinfo`, and `pdffonts` before using it to apply.
 
-## 4. Find openings via LinkedIn posts and people search
+## 4. Find openings across job listing platforms and LinkedIn
 
-Do not use the LinkedIn Jobs tab to apply (see application rules in step 5). Search sources:
-**LinkedIn posts** and **people search**.
+Job boards and LinkedIn are for discovery. After finding a role, always resolve the company's
+official careers page/ATS/email and verify the role is live there before applying (see step 6).
 
-### 4a. Posts
+### 4a. Job listing platforms (JobStreet, LinkedIn Jobs, Indeed, Glassdoor, remote boards)
+
+- Use board search with role keywords + synonyms from the CV, plus location/remote filters that
+  match the candidate's preferences. Examples: JobStreet country sites (`sg.jobstreet.com`,
+  `my.jobstreet.com`, `ph.jobstreet.com`, `id.jobstreet.com`, etc.), LinkedIn Jobs (search only),
+  Indeed, Glassdoor, Wellfound, RemoteOK, Remotive, and similar boards.
+- Extract per listing: job ID/URL, title, company, location/work mode, salary, posting age, key
+  requirements, and board summary. Use the snippets in `references/search-and-apply-snippets.md`
+  (JobStreet cards are `article[data-card-type="JobCard"]` with `data-job-id`; job detail is
+  `https://<cc>.jobstreet.com/job/<id>`).
+- Watch for location scope: treat country-only postings (e.g. "Philippines only", "Singapore
+  candidates only") as ineligible when the candidate is based elsewhere unless the posting
+  explicitly welcomes overseas remote candidates.
+- Check the posting date and whether it is still open; ignore stale/expired listings.
+- For each matched role, find the company's official website via web search or the listing's
+  company link, then find its careers page/ATS. Verify the same role is live there (or find the
+  official equivalent) before applying. **Never apply through the job board.**
+
+### 4b. LinkedIn posts
 
 - Search LinkedIn content search, filtered by `past-week`, sorted by `date_posted`.
 - Generic queries based on the user's role/field + synonyms (e.g. `lowongan <role>`,
@@ -105,11 +143,11 @@ Do not use the LinkedIn Jobs tab to apply (see application rules in step 5). Sea
 - Resolve short links (`lnkd.in`, `bit.ly`, etc.) with `curl -sL`.
 - Verify recruiter emails (domain, MX) and confirm the opening is real.
 
-### 4b. People search (candidates who are NOT open to work)
+### 4c. People search (candidates who are NOT open to work)
 
 - Search for people with similar roles (not candidates flagged `#opentowork`) to discover relevant
   companies.
-- Detect `open to work` / `#opentowork` from card text and photo alt text; **drop** candidates who
+- Detect `open to work` / `#opentowork` from card text or photo alt text; **drop** candidates who
   are open to work.
 - For each person: take their current company → visit the company website → find the careers page,
   official recruitment portal, or email.
@@ -117,31 +155,40 @@ Do not use the LinkedIn Jobs tab to apply (see application rules in step 5). Sea
   endpoints in `references/search-and-apply-snippets.md`). Do not let expired/closed postings slip
   through.
 
-### 4c. Fit filter
+### 4d. Fit filter
 
 For each role record: title, company, location/work mode (remote/hybrid/onsite), salary if listed,
 key requirements, match vs gaps against the CV (including degree, seniority, language, and work
-authorization requirements), and how to apply. Prioritize roles matching the user's remote/location
-preferences and official portal/email application paths.
+authorization requirements), official application channel, and whether it is a strong match.
+Prioritize roles matching the user's remote/location preferences and official portal/email
+application paths.
 
-## 5. Shortlist and ask the user to pick
+## 5. Route each role: auto-apply vs. shortlist
 
-Present a compact shortlist (5–10 roles) as a table in Indonesian. Do not overstate fit; state
-gaps or mismatches plainly. Include brief reasons for roles skipped. Wait for the user to choose
-which role(s) to apply to.
+- **Strong matches with an official channel:** proceed directly to steps 6–8 and submit without
+  asking the user first. Do not block on a reply. After submitting, report the result.
+- **Stretch/ambiguous matches:** present a compact shortlist (up to 5–10 roles) as a table in
+  Indonesian with role, company, location/remote, salary if listed, match evidence, gaps, and
+  official careers URL. Do not overstate fit; state gaps plainly. Include brief reasons for roles
+  skipped (board-only application, location-restricted, closed, etc.). Wait for the user to pick
+  which stretch roles to apply to.
+- Skip roles that have no official application channel, are closed, or are clearly ineligible
+  (location/work-authorization restrictions); mention skipped roles briefly so the user knows why.
 
-## 6. Prefer applying via the official career portal or email
+## 6. Apply via the official career portal or email only
 
 Priority order:
 1. **Career portal on the company's official website** (including an ATS portal linked from the
-   official career page).
-2. **Email** (verified official/recruiter address).
-3. LinkedIn Easy Apply / LinkedIn Jobs only as a last resort, and only if the user agrees; still
-   prefer reporting via portal/email when available.
+   official career page, e.g. Ashby, Lever, Greenhouse, Workable, Manatal/careers-page.com).
+2. **Email** (verified official/recruiter address; confirm the domain/MX and that it comes from
+   the company's site or the official posting).
 
-Avoid applying from LinkedIn Jobs. If the only listing found is on LinkedIn Jobs, first look for an
-official application path on the company website; if none exists, tell the user about that
-limitation before proceeding.
+Never use job-board apply flows (JobStreet Quick apply, LinkedIn Easy Apply/Jobs, Indeed Apply,
+Glassdoor, etc.), even as a last resort. If the only listing is on a job board and the company has
+no official careers page/ATS/email for it, skip the role and tell the user about the limitation.
+
+Avoid duplicate applications: before submitting, check whether the company/role was already
+applied to in this session or recorded in workspace notes.
 
 ## 7. Draft the application
 
@@ -151,29 +198,38 @@ Create an email or form-answer draft matching the role and application channel (
 - Any field: tailor the content to the user's profession; do not force software-engineering jargon.
 - Use 2–3 evidence sentences from the CV (experience, relevant skills, 1–2 real achievements).
 - For portal applications: prepare every form field (name, email, phone, location, eligibility/visa
-  questions, CV upload, message/cover letter).
+  questions, CV upload, message/cover letter, screening questions). For free-text/essay questions,
+  answer from the CV and confirmed profile facts; do not invent projects, tools, incidents, or
+  metrics.
 - For email: prepare To, Subject (`Application for <Job Title> - <Name>`), CV attachment, and body.
-- If the posting asks for extras (e.g. portfolio link, project list, case study), ask the user for
-  that data; never make it up.
+- If the posting asks for extras (e.g. portfolio link, project list, case study) that the CV/profile
+  does not contain, skip that optional extra or state plainly that no public link is available;
+  never make up a URL.
+- Use confirmed profile defaults for work authorization, relocation, availability, and salary; if a
+  strong-match form requires an unknown non-credential field, use a conservative value within the
+  posting range and record the assumption for the report.
 - Flag anything that cannot be claimed yet (work authorization, relocation, availability, salary)
-  and ask the user to confirm it.
+  in the final report.
 
-## 8. Show the final draft, wait for explicit confirmation, then submit
+## 8. Submit and report
 
-Show the user:
-- Email: To, Subject, Attachment (filename + size), Body.
-- Portal: summary of all fields + message/cover letter + attachment.
-- Closing question example: `Send now?` / `Submit application now?`
-
-Proceed only after the user gives explicit confirmation after seeing the final draft. If the draft
-changes, show it again and ask for confirmation again.
+- **Strong match (auto-apply):** verify all fields and attachment, submit directly, confirm the
+  success message/URL, then report to the user.
+- **Stretch/ambiguous role:** show the final draft (email: To, Subject, Attachment filename + size,
+  Body; portal: summary of all fields + message + attachment) and wait for explicit confirmation
+  after seeing it before submitting. If the draft changes, show it again and ask again.
 
 Submitting:
-- Email: compose in Gmail, fill recipient, subject, body, attach the CV via the hidden file input;
-  verify recipient, subject, attachment, and body; click Send; confirm it appears in Sent.
-- Portal: fill the form, answer preliminary questions per the user's confirmation, upload the CV,
-  submit, then verify the success page/confirmation and record the status.
+- Email: compose in Gmail, fill recipient, subject, body, attach the latest CV via the hidden file
+  input; verify recipient, subject, attachment, and body; click Send; confirm it appears in Sent.
+- Portal: fill the form, answer preliminary questions per CV/confirmed profile (or per the user's
+  confirmation for stretch roles), upload the CV, submit, then verify the success page/confirmation
+  and record the status.
 
-After submitting, report to the user: company, role, application channel, attachment, time, and
-status (success / in Sent / confirmation message). Include notes for any assumptions (e.g. visa
-answer) or next steps (tests/assessments, check email/spam).
+After submitting, report to the user:
+- company, role, application channel (official careers URL or email), CV attachment, time, and
+  status (success / in Sent / confirmation message);
+- for auto-applied strong matches, a short note of what was submitted, any assumptions (e.g. salary
+  within the posted range, availability, work authorization), and gaps the user should be ready to
+  explain;
+- next steps (tests/assessments, check email/spam, interview prep).

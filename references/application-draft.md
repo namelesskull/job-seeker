@@ -1,6 +1,8 @@
 # Application Draft (Generic)
 
 Rules:
+- Job listing platforms (JobStreet, LinkedIn Jobs, Indeed, etc.) are discovery only. Apply via the
+  company's official careers page/ATS or official email; never through the job board.
 - Every claim must be in the user's CV or confirmed by the user. Never invent degrees,
   certifications, metrics, work authorization, relocation, availability, or salary expectations.
 - Adapt to the field/role: use terminology relevant to the user's CV instead of assuming software
@@ -38,7 +40,6 @@ Prepare a summary containing:
 - CV upload: latest filename.
 - Message/cover letter: adapted from the email above, focused on the role.
 - Special questions (visa, work authorization, salary expectations, start date, technical
-  questions): answer only after user confirmation. If unsure, ask.
-
-Before submitting, show the field summary + message + attachment, then ask for explicit
-confirmation.
+  questions): answer from the CV and confirmed profile defaults. For strong matches, submit
+  directly and flag any assumptions in the report. For stretch/ambiguous roles, show the field
+  summary + message + attachment and wait for explicit confirmation before submitting.
