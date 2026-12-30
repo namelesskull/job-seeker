@@ -190,9 +190,10 @@ no official careers page/ATS/email for it, skip the role and tell the user about
 Avoid duplicate applications: before submitting, check whether the company/role was already
 applied to in this session or recorded in workspace notes.
 
-**Email duplicate check (mandatory before drafting/sending):** open Gmail search
-`https://mail.google.com/mail/u/0/#search/in%3Asent%20to%3A<recipient-email>` (URL-encoded) and
-inspect the results before composing anything. Also search `in:sent` with the recipient domain,
+**Email duplicate check (mandatory before drafting/sending):** open a fresh Gmail tab (or reload
+the tab; hash-only navigation in an existing Gmail tab can show stale results), navigate to
+`https://mail.google.com/mail/u/0/#search/in%3Asent%20to%3A<recipient-email>` (URL-encoded), wait
+~4s, and inspect the results before composing anything. Also search `in:sent` with the recipient domain,
 company name, and role title (e.g. `in:sent taskdesk.dev`, `in:sent "<Job Title>"`). If any prior
 application is found, do not compose or send another email. Report the existing application (date,
 recipient, subject, thread) and ask whether the user wants a follow-up or is applying to a

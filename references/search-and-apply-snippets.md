@@ -161,10 +161,11 @@ Curl notes:
 Check Gmail Sent before composing or sending an email application, so the same recipient/company/role
 is not applied to twice.
 
-1. Navigate to (URL-encode the query):
+1. Open a **fresh tab** (or reload the Gmail tab; Gmail hash-only navigation in an existing tab can
+   show stale rows) and navigate to (URL-encode the query):
    `https://mail.google.com/mail/u/0/#search/in%3Asent%20to%3A<recipient-email>`
-   Wait ~2.5s. If Gmail does not refresh, reload or open the URL in a fresh tab.
-2. Evaluate the results page:
+   Wait ~4s. Close the temporary check tab after verifying.
+2. Evaluate the results page (on the fresh/reloaded tab):
 
 ```js
 (() => {
